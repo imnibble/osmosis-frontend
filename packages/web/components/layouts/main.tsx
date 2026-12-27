@@ -85,6 +85,17 @@ export const MainLayout = ({
         secondaryMenuItems={secondaryMenuItems}
       />
       <div className="ml-sidebar md:ml-0">{children}</div>
+      {process.env.NEXT_PUBLIC_PREVIEW_NOTICE && (
+        <>
+          <div className="h-14" />
+          <p
+            role="note"
+            className="body2 fixed inset-x-0 bottom-0 z-50 bg-rust-800 px-4 py-2 text-center text-white-full"
+          >
+            {process.env.NEXT_PUBLIC_PREVIEW_NOTICE}
+          </p>
+        </>
+      )}
       <AssetVariantsConversionModal />
       <ForcedMigrationModal />
       <InactiveValidatorsAlertModal />

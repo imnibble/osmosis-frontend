@@ -82,11 +82,12 @@ const config = {
   },
   // Node development/start uses the local API Worker. Deployed Cloudflare requests
   // reach the API service binding in worker.ts before OpenNext handles rewrites.
+  // Previews hosted elsewhere have no API Worker: API_ORIGIN points them at a deployed one.
   async rewrites() {
     return [
       {
         source: "/api/:path*",
-        destination: "http://127.0.0.1:8787/api/:path*",
+        destination: `${process.env.API_ORIGIN || "http://127.0.0.1:8787"}/api/:path*`,
       },
     ];
   },
@@ -97,6 +98,9 @@ const config = {
         destination: "/",
         permanent: false,
       },
+      ...(process.env.NEXT_PUBLIC_PREVIEW_NOTICE
+        ? [{ source: "/", destination: "/lend", permanent: false }]
+        : []),
     ];
   },
   async headers() {
@@ -118,6 +122,14 @@ const config = {
           wormholeConnect: true,
         }),
       },
+      ...(process.env.NEXT_PUBLIC_PREVIEW_NOTICE
+        ? [
+            {
+              source: "/:path*",
+              headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+            },
+          ]
+        : []),
       {
         source: "/favicon.ico",
         headers: [
